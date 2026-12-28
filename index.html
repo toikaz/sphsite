@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="ru" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SpheraOS32BIT — Дистрибутивы и экосистема SpheraOS/32</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap');
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #070b10;
+      color: #e2e8f0;
+    }
+    .font-mono {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    .grid-bg {
+      background-image:
+        linear-gradient(to right, rgba(34, 211, 238, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(34, 211, 238, 0.04) 1px, transparent 1px);
+      background-size: 36px 36px;
+    }
+    .glow-cyan {
+      box-shadow: 0 0 40px -12px rgba(34, 211, 238, 0.35);
+    }
+    .card-hover {
+      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+    .card-hover:hover {
+      transform: translateY(-2px);
+      border-color: rgba(34, 211, 238, 0.45);
+      box-shadow: 0 12px 32px -12px rgba(34, 211, 238, 0.18);
+    }
+    @keyframes blink {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+    .cursor-blink {
+      animation: blink 1s step-end infinite;
+    }
+  </style>
+</head>
+<body class="min-h-screen grid-bg text-slate-200 selection:bg-cyan-500/30 selection:text-cyan-100">
+
+  <!-- Header -->
+  <header class="sticky top-0 z-40 border-b border-slate-800/80 bg-[#070b10]/90 backdrop-blur-md">
+    <div class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
+      <a href="#top" class="flex items-center gap-2.5 text-white no-underline">
+        <span class="flex h-8 w-8 items-center justify-center rounded-lg border border-cyan-500/40 bg-cyan-500/10 font-mono text-xs font-bold text-cyan-300">S32</span>
+        <span class="font-mono text-sm font-bold tracking-wide sm:text-base">SpheraOS<span class="text-cyan-400">32BIT</span></span>
+      </a>
+      <nav class="hidden items-center gap-6 text-sm text-slate-400 md:flex">
+        <a href="#distros" class="transition hover:text-white">Дистрибутивы</a>
+        <a href="#packages" class="transition hover:text-white">Пакеты</a>
+        <a href="#bootstrap" class="transition hover:text-white">Self-hosting</a>
+      </nav>
+      <div class="flex items-center gap-2">
+        <button id="openAddBtn" type="button" class="rounded-lg border border-cyan-500/40 bg-cyan-500/10 px-3 py-1.5 text-xs font-semibold text-cyan-300 transition hover:bg-cyan-500/20 sm:text-sm">
+          + Добавить дистр
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top" class="mx-auto max-w-6xl px-4 pb-20 pt-10 sm:px-6 sm:pt-14">
+
+    <!-- Hero -->
+    <section class="grid items-center gap-8 lg:grid-cols-12">
+      <div class="lg:col-span-6">
+        <div class="mb-4 inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 font-mono text-xs text-emerald-300">
+          <span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>
+          x86-32 • Ring 0 • Self-hosting
+        </div>
+        <h1 class="text-3xl font-extrabold tracking-tight text-white sm:text-5xl">
+          SpheraOS<span class="text-cyan-400">32BIT</span>
+        </h1>
+        <p class="mt-4 max-w-xl text-base leading-relaxed text-slate-400 sm:text-lg">
+          Каталог дистрибутивов и исходников на базе нативного 32-битного ядра <span class="font-medium text-slate-200">SpheraOS/32</span>. Сборка прямо внутри ОС через NASM, прошивка загрузчиков и ядра на месте, быстрый старт без лишнего.
+        </p>
+        <div class="mt-6 flex flex-wrap gap-3">
+          <a href="#distros" class="rounded-xl bg-cyan-500 px-5 py-2.5 text-sm font-semibold text-slate-950 transition hover:bg-cyan-400">
+            Смотреть дистрибутивы
+          </a>
+          <a href="https://github.com/toikaz/SpheraKernel" target="_blank" rel="noopener noreferrer" class="rounded-xl border border-slate-700 bg-slate-900/70 px-5 py-2.5 text-sm font-semibold text-slate-200 transition hover:border-slate-500 hover:text-white">
+            GitHub: SpheraKernel ↗
+          </a>
+        </div>
+        <div class="mt-7 grid max-w-md grid-cols-3 gap-4 border-t border-slate-800/80 pt-5 font-mono text-xs">
+          <div>
+            <div id="statDistros" class="text-xl font-bold text-white">2</div>
+            <div class="mt-0.5 text-slate-500">репозитория</div>
+          </div>
+          <div>
+            <div class="text-xl font-bold text-cyan-300">i386</div>
+            <div class="mt-0.5 text-slate-500">архитектура</div>
+          </div>
+          <div>
+            <div class="text-xl font-bold text-emerald-300">FAT32</div>
+            <div class="mt-0.5 text-slate-500">файловая система</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Boot Terminal Preview -->
+      <div class="lg:col-span-6">
+        <div class="glow-cyan overflow-hidden rounded-2xl border border-slate-800 bg-[#05080c]">
+          <div class="flex items-center justify-between border-b border-slate-800 bg-slate-900/70 px-4 py-2.5">
+            <div class="flex items-center gap-1.5">
+              <span class="h-2.5 w-2.5 rounded-full bg-rose-500/80"></span>
+              <span class="h-2.5 w-2.5 rounded-full bg-amber-500/80"></span>
+              <span class="h-2.5 w-2.5 rounded-full bg-emerald-500/80"></span>
+            </div>
+            <div class="font-mono text-[11px] text-slate-400">qemu-system-i386 • OrbitaOS 0.1</div>
+            <button id="replayBootBtn" type="button" class="font-mono text-[11px] text-cyan-400 hover:text-cyan-300">replay</button>
+          </div>
+          <div id="bootLog" class="min-h-[250px] p-4 font-mono text-[11.5px] leading-relaxed text-slate-300 sm:text-xs"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Distributions Directory -->
+    <section id="distros" class="mt-16 scroll-mt-20">
+      <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <h2 class="text-2xl font-bold text-white">Дистрибутивы и ядро</h2>
+          <p class="mt-1 text-sm text-slate-400">Все актуальные сборки и ссылки на GitHub. Можно фильтровать и добавлять свои.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <input id="searchInput" type="text" placeholder="Поиск по имени или описанию..." class="w-full rounded-lg border border-slate-800 bg-slate-900/80 px-3 py-1.5 text-sm text-slate-100 placeholder-slate-500 outline-none transition focus:border-cyan-500/60 sm:w-60" />
+          <div id="filterBar" class="flex flex-wrap gap-1.5">
+            <button type="button" data-filter="all" class="filter-btn rounded-lg bg-cyan-500/20 px-2.5 py-1.5 text-xs font-semibold text-cyan-300 border border-cyan-500/40">Все</button>
+            <button type="button" data-filter="distro" class="filter-btn rounded-lg border border-slate-800 bg-slate-900/60 px-2.5 py-1.5 text-xs font-medium text-slate-400 hover:text-white">Дистрибутивы</button>
+            <button type="button" data-filter="kernel" class="filter-btn rounded-lg border border-slate-800 bg-slate-900/60 px-2.5 py-1.5 text-xs font-medium text-slate-400 hover:text-white">Ядро</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="distroGrid" class="mt-6 grid gap-5 md:grid-cols-2"></div>
+
+      <div class="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-dashed border-slate-800 bg-slate-900/30 px-4 py-3 text-xs text-slate-400">
+        <span>Новые дистрибутивы сохраняются локально в браузере. Можно выгрузить список JSON.</span>
+        <div class="flex gap-2">
+          <button id="exportJsonBtn" type="button" class="rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 font-mono text-xs text-slate-200 transition hover:border-cyan-500/50 hover:text-cyan-300">
+            Копировать JSON
+          </button>
+          <button id="resetListBtn" type="button" class="rounded-lg border border-slate-800 px-3 py-1.5 font-mono text-xs text-slate-500 transition hover:border-rose-500/40 hover:text-rose-300">
+            Сброс
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bootstrap Workflow -->
+    <section id="bootstrap" class="mt-16 scroll-mt-20">
+      <h2 class="text-2xl font-bold text-white">Self-hosting установка (как в OrbitaOS 0.1)</h2>
+      <p class="mt-1 text-sm text-slate-400">Полный цикл сборки системы прямо внутри самой ОС с флешки на диск.</p>
+      <div class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div class="rounded-xl border border-slate-800/90 bg-slate-900/40 p-4">
+          <div class="font-mono text-xs font-semibold text-cyan-400">01 • BOOT USB</div>
+          <h3 class="mt-1.5 font-semibold text-white">Загрузка и разметка</h3>
+          <p class="mt-1 text-xs leading-relaxed text-slate-400">Старт с флешки, разметка диска через <code class="text-slate-200">fdisk</code> и установка базы с исходниками <code class="text-slate-200">BASEFS</code>.</p>
+        </div>
+        <div class="rounded-xl border border-slate-800/90 bg-slate-900/40 p-4">
+          <div class="font-mono text-xs font-semibold text-cyan-400">02 • IN-OS BUILD</div>
+          <h3 class="mt-1.5 font-semibold text-white">Сборка внутри ОС</h3>
+          <p class="mt-1 text-xs leading-relaxed text-slate-400">Перезагрузка с диска и сборка <code class="text-slate-200">BOOT</code>, <code class="text-slate-200">STAGE2</code> и <code class="text-slate-200">KERNEL</code> прямо через <code class="text-slate-200">NASM</code>.</p>
+        </div>
+        <div class="rounded-xl border border-slate-800/90 bg-slate-900/40 p-4">
+          <div class="font-mono text-xs font-semibold text-emerald-400">03 • FLASH</div>
+          <h3 class="mt-1.5 font-semibold text-white">Обновление секторов</h3>
+          <p class="mt-1 text-xs leading-relaxed text-slate-400">Встроенные <code class="text-slate-200">bupdate</code>, <code class="text-slate-200">st2update</code> и <code class="text-slate-200">kupdate</code> сами находят LBA, пишут и сверяют чтением.</p>
+        </div>
+        <div class="rounded-xl border border-slate-800/90 bg-slate-900/40 p-4">
+          <div class="font-mono text-xs font-semibold text-emerald-400">04 • CLEAN BOOT</div>
+          <h3 class="mt-1.5 font-semibold text-white">Чистый старт</h3>
+          <p class="mt-1 text-xs leading-relaxed text-slate-400">Раздел с исходниками можно отформатировать — система стартует с диска за секунды без <code class="text-slate-200">basefs</code>.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Package Categories -->
+    <section id="packages" class="mt-16 scroll-mt-20">
+      <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <h2 class="text-2xl font-bold text-white">Категории репозитория sphpkg</h2>
+          <p class="mt-1 text-sm text-slate-400">Пакеты сгруппированы по категориям. Нажми на пакет, чтобы скопировать имя.</p>
+          <div class="mt-2 flex flex-wrap items-center gap-2 font-mono text-[11px]">
+            <span id="repoStatus" class="rounded-full border border-slate-700 bg-slate-900/70 px-2.5 py-0.5 text-slate-400">Встроенный список (ожидание сети...)</span>
+            <a href="https://github.com/toikaz/sphpkg/blob/main/REPO.LST" target="_blank" rel="noopener noreferrer" class="text-cyan-400 underline decoration-cyan-500/40 underline-offset-2 transition hover:text-cyan-300">REPO.LST ↗</a>
+          </div>
+        </div>
+        <button id="syncRepoBtn" type="button" class="self-start rounded-lg border border-cyan-500/40 bg-cyan-500/10 px-3 py-1.5 font-mono text-xs font-semibold text-cyan-300 transition hover:bg-cyan-500/20 disabled:opacity-50 sm:self-auto">
+          ↻ Обновить с GitHub
+        </button>
+      </div>
+      <div id="pkgGrid" class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3"></div>
+    </section>
+
+  </main>
+
+  <footer class="border-t border-slate-800/80 py-6 text-center text-xs text-slate-500">
+    SpheraOS32BIT • Экосистема 32-битных ОС на базе <a href="https://github.com/toikaz/SpheraKernel" target="_blank" rel="noopener noreferrer" class="text-cyan-400 hover:underline">SpheraKernel</a>
+  </footer>
+
+  <!-- Detail Modal -->
+  <div id="detailModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
+    <div class="w-full max-w-lg rounded-2xl border border-slate-700 bg-[#0c121a] p-6 shadow-2xl">
+      <div class="flex items-start justify-between gap-4">
+        <div>
+          <div id="modalTag" class="font-mono text-[11px] uppercase tracking-wider text-cyan-400"></div>
+          <h3 id="modalTitle" class="mt-1 text-xl font-bold text-white"></h3>
+        </div>
+        <button id="closeDetailBtn" type="button" class="rounded-lg border border-slate-800 px-2.5 py-1 text-xs text-slate-400 hover:text-white">✕</button>
+      </div>
+      <p id="modalDesc" class="mt-3 text-sm leading-relaxed text-slate-300"></p>
+      <div class="mt-4">
+        <div class="mb-1.5 font-mono text-[11px] uppercase text-slate-500">Быстрый старт / Команды</div>
+        <pre id="modalCmds" class="overflow-x-auto rounded-xl border border-slate-800 bg-[#05080c] p-3 font-mono text-xs text-emerald-300"></pre>
+      </div>
+      <div class="mt-5 flex flex-wrap justify-end gap-2">
+        <button id="copyCmdBtn" type="button" class="rounded-lg border border-slate-700 bg-slate-900 px-3.5 py-2 text-xs font-semibold text-slate-200 hover:border-cyan-500/50">Копировать</button>
+        <a id="modalGithub" href="https://github.com/toikaz" target="_blank" rel="noopener noreferrer" class="rounded-lg bg-cyan-500 px-4 py-2 text-xs font-semibold text-slate-950 hover:bg-cyan-400">Открыть GitHub ↗</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Distro Modal -->
+  <div id="addModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
+    <form id="addForm" class="w-full max-w-md rounded-2xl border border-slate-700 bg-[#0c121a] p-6 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-bold text-white">Добавить дистрибутив</h3>
+        <button id="closeAddBtn" type="button" class="rounded-lg border border-slate-800 px-2.5 py-1 text-xs text-slate-400 hover:text-white">✕</button>
+      </div>
+      <div class="mt-4 space-y-3 text-sm">
+        <div>
+          <label class="mb-1 block text-xs text-slate-400">Название *</label>
+          <input id="inName" required type="text" placeholder="Например: NovaOS 0.1" class="w-full rounded-lg border border-slate-800 bg-slate-950 px-3 py-2 text-slate-100 outline-none focus:border-cyan-500" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="mb-1 block text-xs text-slate-400">Версия</label>
+            <input id="inVer" type="text" placeholder="0.1" class="w-full rounded-lg border border-slate-800 bg-slate-950 px-3 py-2 text-slate-100 outline-none focus:border-cyan-500" />
+          </div>
+          <div>
+            <label class="mb-1 block text-xs text-slate-400">Тип</label>
+            <select id="inType" class="w-full rounded-lg border border-slate-800 bg-slate-950 px-3 py-2 text-slate-100 outline-none focus:border-cyan-500">
+              <option value="distro">Дистрибутив</option>
+              <option value="kernel">Ядро</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="mb-1 block text-xs text-slate-400">Ссылка на GitHub *</label>
+          <input id="inUrl" required type="url" placeholder="https://github.com/user/repo" class="w-full rounded-lg border border-slate-800 bg-slate-950 px-3 py-2 text-slate-100 outline-none focus:border-cyan-500" />
+        </div>
+        <div>
+          <label class="mb-1 block text-xs text-slate-400">Короткое описание *</label>
+          <textarea id="inDesc" required rows="3" placeholder="Чем отличается сборка, какие команды или особенности..." class="w-full rounded-lg border border-slate-800 bg-slate-950 px-3 py-2 text-slate-100 outline-none focus:border-cyan-500"></textarea>
+        </div>
+        <div>
+          <label class="mb-1 block text-xs text-slate-400">Теги (через запятую)</label>
+          <input id="inTags" type="text" placeholder="FAT32, NASM, GUI" class="w-full rounded-lg border border-slate-800 bg-slate-950 px-3 py-2 text-slate-100 outline-none focus:border-cyan-500" />
+        </div>
+      </div>
+      <p class="mt-3 rounded-lg border border-slate-800/80 bg-slate-950/70 px-3 py-2 text-[11px] leading-relaxed text-slate-400">
+        Кнопка <strong class="text-slate-200">Отправить на GitHub</strong> откроет готовый Issue в репозитории сайта с JSON-записью для <code class="text-cyan-300">distros.json</code>. После одобрения дистр появится у всех.
+      </p>
+      <div class="mt-4 flex flex-wrap items-center justify-end gap-2">
+        <button id="cancelAddBtn" type="button" class="rounded-lg border border-slate-700 px-3.5 py-2 text-xs text-slate-300 hover:text-white">Отмена</button>
+        <button id="saveLocalBtn" type="button" class="rounded-lg border border-slate-700 bg-slate-900 px-3.5 py-2 text-xs font-medium text-slate-200 hover:border-slate-500">Только у меня</button>
+        <button type="submit" class="rounded-lg bg-cyan-500 px-4 py-2 text-xs font-semibold text-slate-950 hover:bg-cyan-400">Отправить на GitHub ↗</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="pointer-events-none fixed bottom-5 left-1/2 z-50 -translate-x-1/2 rounded-xl border border-emerald-500/40 bg-[#0b1512]/95 px-4 py-2 font-mono text-xs text-emerald-300 opacity-0 shadow-lg transition-opacity duration-200"></div>
+
+  <script>
+    const STORAGE_KEY = 'spheraos32bit_distros_v1';
+    const SITE_REPO = 'toikaz/sphsite';
+    const DISTROS_RAW_URL = `https://raw.githubusercontent.com/${SITE_REPO}/main/distros.json`;
+
+    const DEFAULT_DISTROS = [
+      {
+        id: 'orbita-os',
+        name: 'OrbitaOS',
+        version: '0.1',
+        type: 'distro',
+        repo: 'toikaz/OrbitaOS-SphOS32',
+        url: 'https://github.com/toikaz/OrbitaOS-SphOS32',
+        description: 'Self-hosting дистрибутив на базе ядра SpheraOS/32. Встроенные команды BUPDATE, ST2UPDATE и KUPDATE для обновления загрузчиков и ядра прямо из ОС с проверкой чтением, сохранение MBR и CFG_LBA, чистый старт без basefs.',
+        tags: ['Self-hosting', 'NASM', 'FAT32', 'BUPDATE/ST2UPDATE'],
+        commands: 'bupdate 0 -find\nst2update 0 -find\nkupdate 0 -find\n./BUILD.SH run'
+      },
+      {
+        id: 'sphera-kernel',
+        name: 'SpheraKernel (SpheraOS/32)',
+        version: '0.3',
+        type: 'kernel',
+        repo: 'toikaz/SpheraKernel',
+        url: 'https://github.com/toikaz/SpheraKernel',
+        description: 'Базовое нативное 32-битное ядро (ring 0) с загрузчиком SPH, FAT32, ATA/AHCI/USB драйверами, многозадачностью, TrueColor LFB, sys-call API int 0x60 и загрузчиком программ .SPH / .SPG.',
+        tags: ['i386', 'Ring 0', 'int 0x60', 'TrueColor'],
+        commands: 'git clone https://github.com/toikaz/SpheraKernel.git\n./BUILD.SH run'
+      }
+    ];
+
+    const PKG_GROUPS = [
+      { cat: 'sys-kernel & sys-boot', items: ['sys-kernel/KERNEL', 'sys-boot/BOOT', 'sys-boot/BUPDATE', 'sys-boot/S2UPDATE', 'sys-libs/MUSL', 'sys-apps/LOGIN'] },
+      { cat: 'wm', items: ['wm/SPWM'] },
+      { cat: 'dev-lang', items: ['dev-lang/FASM', 'dev-lang/LUA', 'dev-lang/TCC'] },
+      { cat: 'app-arch & app-misc', items: ['app-arch/UNZIP', 'app-arch/ZIP', 'app-arch/UNZIPSPH', 'app-arch/ZIPSPH', 'app-emulation/HALFIX', 'app-misc/APP', 'app-misc/SOLIS'] },
+      { cat: 'net & www', items: ['net-misc/TELNET', 'www-servers/HTTPD', 'www-client/sphbrow'] },
+      { cat: 'games & media & wall', items: ['games-fps/DOOMAPP', 'games-fps/DOOM1WAD', 'media-video/SPVPLAY', 'media-video/testmp4', 'media-gfx/PNG2BMP', 'media-gfx/testpng', 'wall/WALL1', 'wall/WALL2', 'wall/test3', 'wall/test4'] }
+    ];
+
+    const BOOT_LINES = [
+      { tag: '=== OrbitaOS 0.1 (SpheraOS/32) Boot Sequence ===', cls: 'text-cyan-300 font-semibold' },
+      { tag: '[ OK ]', cls: 'text-emerald-400', rest: ' Started x86-32 protected mode kernel @ 0x08000000' },
+      { tag: '[INFO]', cls: 'text-cyan-400', rest: ' Kernel/boot snapshot saved to 0x30000000 (BSNP)' },
+      { tag: '[ OK ]', cls: 'text-emerald-400', rest: ' Initialized 1024x768 linear framebuffer console' },
+      { tag: '[ OK ]', cls: 'text-emerald-400', rest: ' Loaded IDT exception handlers & int 0x60 syscall' },
+      { tag: '[ OK ]', cls: 'text-emerald-400', rest: ' Storage subsystem initialized (ATA sectors=614400)' },
+      { tag: '[FAT32]', cls: 'text-rose-400', rest: ' FAT32 volume mounted' },
+      { tag: '[ OK ]', cls: 'text-emerald-400', rest: ' Synchronized hardware RTC clock' },
+      { tag: '[INFO]', cls: 'text-cyan-400', rest: ' Reached target: Interactive Shell' },
+      { tag: '{root:orbita32} A:/ ~# ', cls: 'text-emerald-300', rest: 'bupdate 0 -find && st2update 0 -find', cursor: true }
+    ];
+
+    let distros = loadDistros();
+    let currentFilter = 'all';
+    let bootTimer = null;
+
+    function loadDistros() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        }
+      } catch (e) {}
+      return DEFAULT_DISTROS.slice();
+    }
+
+    function saveDistros() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(distros));
+      } catch (e) {}
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.style.opacity = '1';
+      clearTimeout(el._t);
+      el._t = setTimeout(() => { el.style.opacity = '0'; }, 1800);
+    }
+
+    function copyText(text, label) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(label || 'Скопировано')).catch(() => fallbackCopy(text, label));
+      } else {
+        fallbackCopy(text, label);
+      }
+    }
+
+    function fallbackCopy(text, label) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+      showToast(label || 'Скопировано');
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, c => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      })[c]);
+    }
+
+    function renderDistros() {
+      const q = document.getElementById('searchInput').value.trim().toLowerCase();
+      const grid = document.getElementById('distroGrid');
+      document.getElementById('statDistros').textContent = String(distros.length);
+
+      const list = distros.filter(d => {
+        if (currentFilter !== 'all' && d.type !== currentFilter) return false;
+        if (!q) return true;
+        const hay = [d.name, d.version, d.repo, d.description, (d.tags || []).join(' ')].join(' ').toLowerCase();
+        return hay.includes(q);
+      });
+
+      if (list.length === 0) {
+        grid.innerHTML = '<div class="md:col-span-2 rounded-2xl border border-slate-800 bg-slate-900/40 p-8 text-center text-sm text-slate-400">Ничего не найдено по этому фильтру.</div>';
+        return;
+      }
+
+      grid.innerHTML = list.map(d => {
+        const badgeCls = d.type === 'kernel'
+          ? 'border-amber-500/30 bg-amber-500/10 text-amber-300'
+          : 'border-cyan-500/30 bg-cyan-500/10 text-cyan-300';
+        const badgeTxt = d.type === 'kernel' ? 'Kernel' : 'Distro';
+        const tags = (d.tags || []).map(t =>
+          `<span class="rounded-md border border-slate-800 bg-slate-950/70 px-2 py-0.5 font-mono text-[10.5px] text-slate-300">${escapeHtml(t)}</span>`
+        ).join('');
+        return `
+          <article class="card-hover flex flex-col justify-between rounded-2xl border border-slate-800 bg-[#0b1118]/90 p-5">
+            <div>
+              <div class="flex items-start justify-between gap-3">
+                <div>
+                  <div class="flex items-center gap-2">
+                    <h3 class="text-lg font-bold text-white">${escapeHtml(d.name)}</h3>
+                    <span class="font-mono text-xs text-slate-500">v${escapeHtml(d.version || '0.1')}</span>
+                  </div>
+                  <div class="mt-0.5 font-mono text-xs text-slate-400">${escapeHtml(d.repo || '')}</div>
+                </div>
+                <span class="rounded-full border px-2.5 py-0.5 font-mono text-[10.5px] font-semibold ${badgeCls}">${badgeTxt}</span>
+              </div>
+              <p class="mt-3 text-sm leading-relaxed text-slate-300">${escapeHtml(d.description)}</p>
+              <div class="mt-4 flex flex-wrap gap-1.5">${tags}</div>
+            </div>
+            <div class="mt-5 flex flex-wrap items-center gap-2 border-t border-slate-800/80 pt-4">
+              <a href="${escapeHtml(d.url)}" target="_blank" rel="noopener noreferrer" class="rounded-lg bg-cyan-500/15 px-3.5 py-1.5 text-xs font-semibold text-cyan-300 border border-cyan-500/30 transition hover:bg-cyan-500/25">
+                GitHub ↗
+              </a>
+              <button type="button" data-detail="${escapeHtml(d.id)}" class="rounded-lg border border-slate-700 bg-slate-900/70 px-3.5 py-1.5 text-xs font-medium text-slate-200 transition hover:border-slate-500">
+                Команды
+              </button>
+              ${d.custom ? `<button type="button" data-del="${escapeHtml(d.id)}" class="ml-auto rounded-lg border border-slate-800 px-2.5 py-1.5 text-xs text-slate-500 hover:border-rose-500/40 hover:text-rose-300">Удалить</button>` : ''}
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      grid.querySelectorAll('[data-detail]').forEach(btn => {
+        btn.addEventListener('click', () => openDetail(btn.getAttribute('data-detail')));
+      });
+      grid.querySelectorAll('[data-del]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-del');
+          distros = distros.filter(x => x.id !== id);
+          saveDistros();
+          renderDistros();
+          showToast('Дистрибутив удалён');
+        });
+      });
+    }
+
+    const REPO_RAW_URL = 'https://raw.githubusercontent.com/toikaz/sphpkg/main/REPO.LST';
+    const CAT_BUCKET = {
+      'sys-kernel': 'sys-kernel & sys-boot',
+      'sys-boot': 'sys-kernel & sys-boot',
+      'sys-libs': 'sys-kernel & sys-boot',
+      'sys-apps': 'sys-kernel & sys-boot',
+      'wm': 'wm',
+      'dev-lang': 'dev-lang',
+      'app-arch': 'app-arch & app-misc',
+      'app-emulation': 'app-arch & app-misc',
+      'app-misc': 'app-arch & app-misc',
+      'net-misc': 'net & www',
+      'www-servers': 'net & www',
+      'www-client': 'net & www',
+      'games-fps': 'games & media & wall',
+      'media-video': 'games & media & wall',
+      'media-gfx': 'games & media & wall',
+      'wall': 'games & media & wall'
+    };
+
+    let activePkgGroups = PKG_GROUPS.map(g => ({
+      cat: g.cat,
+      items: g.items.map(name => ({ name, title: name }))
+    }));
+
+    function parseRepoLst(text) {
+      const buckets = new Map();
+      let count = 0;
+      text.split(/\r?\n/).forEach(raw => {
+        const line = raw.trim();
+        if (!line || line.startsWith('#')) return;
+        const m = line.match(/^(\S+)\s+(\S+)\s+(\S+)\s+(\S+)(?:\s+(.*))?$/);
+        if (!m) return;
+        const [, name, version, file, size, desc = ''] = m;
+        const prefix = name.includes('/') ? name.split('/')[0] : 'other';
+        const bucket = CAT_BUCKET[prefix] || prefix;
+        if (!buckets.has(bucket)) buckets.set(bucket, []);
+        const tip = [name + ' v' + version, file, desc].filter(Boolean).join(' • ');
+        buckets.get(bucket).push({ name, version, file, size, desc, title: tip });
+        count++;
+      });
+      const order = ['sys-kernel & sys-boot', 'wm', 'dev-lang', 'app-arch & app-misc', 'net & www', 'games & media & wall'];
+      const sortedKeys = [
+        ...order.filter(k => buckets.has(k)),
+        ...[...buckets.keys()].filter(k => !order.includes(k))
+      ];
+      return { groups: sortedKeys.map(cat => ({ cat, items: buckets.get(cat) })), count };
+    }
+
+    function setRepoStatus(text, tone) {
+      const el = document.getElementById('repoStatus');
+      if (!el) return;
+      el.textContent = text;
+      const cls = tone === 'ok'
+        ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-300'
+        : tone === 'err'
+          ? 'border-amber-500/40 bg-amber-500/10 text-amber-300'
+          : 'border-slate-700 bg-slate-900/70 text-slate-400';
+      el.className = 'rounded-full border px-2.5 py-0.5 ' + cls;
+    }
+
+    async function syncRepoFromGitHub(isManual) {
+      const btn = document.getElementById('syncRepoBtn');
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = '⟳ Загрузка...';
+      }
+      try {
+        const res = await fetch(REPO_RAW_URL + '?t=' + Date.now(), { cache: 'no-store' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const text = await res.text();
+        const parsed = parseRepoLst(text);
+        if (!parsed.count) throw new Error('Пустой или нераспознанный REPO.LST');
+        activePkgGroups = parsed.groups;
+        renderPackages();
+        const now = new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+        setRepoStatus(`Синхронизировано с GitHub: ${parsed.count} пак. (${now})`, 'ok');
+        if (isManual) showToast(`Обновлено: ${parsed.count} пакетов из REPO.LST`);
+      } catch (err) {
+        setRepoStatus('Офлайн / локальный кэш (не удалось загрузить REPO.LST)', 'err');
+        if (isManual) showToast('Не удалось загрузить REPO.LST — показан встроенный список');
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = '↻ Обновить с GitHub';
+        }
+      }
+    }
+
+    function renderPackages() {
+      const grid = document.getElementById('pkgGrid');
+      grid.innerHTML = activePkgGroups.map(g => `
+        <div class="rounded-2xl border border-slate-800/90 bg-slate-900/40 p-4">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-mono text-xs font-semibold text-cyan-400">${escapeHtml(g.cat)}</span>
+            <span class="font-mono text-[10px] text-slate-500">${g.items.length}</span>
+          </div>
+          <div class="mt-3 flex flex-wrap gap-1.5">
+            ${g.items.map(item => `
+              <button type="button" data-pkg="${escapeHtml(item.name)}" title="${escapeHtml(item.title)}" class="rounded-md border border-slate-800 bg-[#05080c] px-2 py-1 font-mono text-[11px] text-slate-300 transition hover:border-cyan-500/50 hover:text-cyan-200">
+                ${escapeHtml(item.name)}${item.version ? `<span class="ml-1 text-[10px] text-slate-500">${escapeHtml(item.version)}</span>` : ''}
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      `).join('');
+
+      grid.querySelectorAll('[data-pkg]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const p = btn.getAttribute('data-pkg');
+          copyText(p, 'Скопировано: ' + p);
+        });
+      });
+    }
+
+    function openDetail(id) {
+      const d = distros.find(x => x.id === id);
+      if (!d) return;
+      document.getElementById('modalTag').textContent = (d.type === 'kernel' ? 'KERNEL' : 'DISTRO') + ' • v' + (d.version || '0.1');
+      document.getElementById('modalTitle').textContent = d.name;
+      document.getElementById('modalDesc').textContent = d.description;
+      document.getElementById('modalCmds').textContent = d.commands || ('git clone ' + d.url + '.git');
+      document.getElementById('modalGithub').href = d.url;
+      const modal = document.getElementById('detailModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeDetail() {
+      const modal = document.getElementById('detailModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function openAdd() {
+      const modal = document.getElementById('addModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeAdd() {
+      const modal = document.getElementById('addModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function playBoot() {
+      const box = document.getElementById('bootLog');
+      box.innerHTML = '';
+      if (bootTimer) clearInterval(bootTimer);
+      let idx = 0;
+      bootTimer = setInterval(() => {
+        if (idx >= BOOT_LINES.length) {
+          clearInterval(bootTimer);
+          bootTimer = null;
+          return;
+        }
+        const ln = BOOT_LINES[idx++];
+        const row = document.createElement('div');
+        row.innerHTML = `<span class="${ln.cls}">${escapeHtml(ln.tag)}</span>${escapeHtml(ln.rest || '')}${ln.cursor ? '<span class="cursor-blink text-cyan-300">█</span>' : ''}`;
+        box.appendChild(row);
+      }, 160);
+    }
+
+    // Wire controls
+    document.getElementById('searchInput').addEventListener('input', renderDistros);
+    document.getElementById('replayBootBtn').addEventListener('click', playBoot);
+    document.getElementById('openAddBtn').addEventListener('click', openAdd);
+    document.getElementById('closeAddBtn').addEventListener('click', closeAdd);
+    document.getElementById('cancelAddBtn').addEventListener('click', closeAdd);
+    document.getElementById('closeDetailBtn').addEventListener('click', closeDetail);
+
+    document.getElementById('copyCmdBtn').addEventListener('click', () => {
+      copyText(document.getElementById('modalCmds').textContent, 'Команды скопированы');
+    });
+
+    document.getElementById('exportJsonBtn').addEventListener('click', () => {
+      copyText(JSON.stringify(distros, null, 2), 'JSON скопирован в буфер');
+    });
+
+    document.getElementById('resetListBtn').addEventListener('click', () => {
+      distros = DEFAULT_DISTROS.slice();
+      saveDistros();
+      renderDistros();
+      showToast('Список сброшен');
+    });
+
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        currentFilter = btn.getAttribute('data-filter');
+        document.querySelectorAll('.filter-btn').forEach(b => {
+          const active = b === btn;
+          b.className = active
+            ? 'filter-btn rounded-lg bg-cyan-500/20 px-2.5 py-1.5 text-xs font-semibold text-cyan-300 border border-cyan-500/40'
+            : 'filter-btn rounded-lg border border-slate-800 bg-slate-900/60 px-2.5 py-1.5 text-xs font-medium text-slate-400 hover:text-white';
+        });
+        renderDistros();
+      });
+    });
+
+    function buildDistroFromForm() {
+      const name = document.getElementById('inName').value.trim();
+      const version = document.getElementById('inVer').value.trim() || '0.1';
+      const type = document.getElementById('inType').value;
+      const url = document.getElementById('inUrl').value.trim();
+      const description = document.getElementById('inDesc').value.trim();
+      const tagsRaw = document.getElementById('inTags').value.trim();
+      if (!name || !url || !description) return null;
+      const repo = url.replace(/^https?:\/\/github\.com\//i, '').replace(/\.git$/i, '');
+      const tags = tagsRaw ? tagsRaw.split(',').map(x => x.trim()).filter(Boolean) : ['i386'];
+      const slug = (name + '-' + version).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || ('distro-' + Date.now());
+      return {
+        id: slug,
+        name,
+        version,
+        type,
+        repo,
+        url,
+        description,
+        tags,
+        commands: `git clone ${url}.git`
+      };
+    }
+
+    async function loadRemoteDistros() {
+      const urls = ['./distros.json?t=' + Date.now(), DISTROS_RAW_URL + '?t=' + Date.now()];
+      for (const u of urls) {
+        try {
+          if (u.startsWith('./') && location.protocol === 'file:') continue;
+          const res = await fetch(u, { cache: 'no-store' });
+          if (!res.ok) continue;
+          const data = await res.json();
+          if (Array.isArray(data) && data.length > 0) {
+            const customOnly = distros.filter(d => d.custom && !data.some(r => r.url === d.url || r.id === d.id));
+            distros = [...customOnly, ...data];
+            renderDistros();
+            return;
+          }
+        } catch (e) {}
+      }
+    }
+
+    document.getElementById('saveLocalBtn').addEventListener('click', () => {
+      const form = document.getElementById('addForm');
+      if (!form.reportValidity()) return;
+      const item = buildDistroFromForm();
+      if (!item) return;
+      distros.unshift({ ...item, id: 'custom-' + Date.now(), custom: true });
+      saveDistros();
+      renderDistros();
+      form.reset();
+      closeAdd();
+      showToast('Добавлен локально: ' + item.name);
+    });
+
+    document.getElementById('addForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const item = buildDistroFromForm();
+      if (!item) return;
+      const jsonSnippet = JSON.stringify(item, null, 2);
+      const title = `[Дистрибутив] ${item.name} ${item.version}`;
+      const body = [
+        '### Новый дистрибутив для SpheraOS32BIT',
+        '',
+        `- **Название:** ${item.name}`,
+        `- **Версия:** ${item.version}`,
+        `- **Тип:** ${item.type}`,
+        `- **Репозиторий:** ${item.url}`,
+        `- **Описание:** ${item.description}`,
+        `- **Теги:** ${item.tags.join(', ')}`,
+        '',
+        '### JSON для `distros.json`',
+        '```json',
+        jsonSnippet,
+        '```'
+      ].join('\n');
+      const issueUrl = `https://github.com/${SITE_REPO}/issues/new?title=${encodeURIComponent(title)}&labels=distro&body=${encodeURIComponent(body)}`;
+      window.open(issueUrl, '_blank', 'noopener,noreferrer');
+      copyText(jsonSnippet, 'JSON скопирован, открываю GitHub Issue...');
+      e.target.reset();
+      closeAdd();
+    });
+
+    document.getElementById('detailModal').addEventListener('click', e => {
+      if (e.target.id === 'detailModal') closeDetail();
+    });
+    document.getElementById('addModal').addEventListener('click', e => {
+      if (e.target.id === 'addModal') closeAdd();
+    });
+
+    document.getElementById('syncRepoBtn').addEventListener('click', () => syncRepoFromGitHub(true));
+    renderDistros();
+    loadRemoteDistros();
+    renderPackages();
+    syncRepoFromGitHub(false);
+    playBoot();
+  </script>
+</body>
+</html>

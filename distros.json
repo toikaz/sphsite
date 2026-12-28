@@ -1,0 +1,34 @@
+[
+  {
+    "id": "orbita-os",
+    "name": "OrbitaOS",
+    "version": "0.1",
+    "type": "distro",
+    "repo": "toikaz/OrbitaOS-SphOS32",
+    "url": "https://github.com/toikaz/OrbitaOS-SphOS32",
+    "description": "Self-hosting дистрибутив на базе ядра SpheraOS/32. Встроенные команды BUPDATE, ST2UPDATE и KUPDATE для обновления загрузчиков и ядра прямо из ОС с проверкой чтением, сохранение MBR и CFG_LBA, чистый старт без basefs.",
+    "tags": [
+      "Self-hosting",
+      "NASM",
+      "FAT32",
+      "BUPDATE/ST2UPDATE"
+    ],
+    "commands": "bupdate 0 -find\nst2update 0 -find\nkupdate 0 -find\n./BUILD.SH run"
+  },
+  {
+    "id": "sphera-kernel",
+    "name": "SpheraKernel (SpheraOS/32)",
+    "version": "0.3",
+    "type": "kernel",
+    "repo": "toikaz/SpheraKernel",
+    "url": "https://github.com/toikaz/SpheraKernel",
+    "description": "Базовое нативное 32-битное ядро (ring 0) с загрузчиком SPH, FAT32, ATA/AHCI/USB драйверами, многозадачностью, TrueColor LFB, sys-call API int 0x60 и загрузчиком программ .SPH / .SPG.",
+    "tags": [
+      "i386",
+      "Ring 0",
+      "int 0x60",
+      "TrueColor"
+    ],
+    "commands": "git clone https://github.com/toikaz/SpheraKernel.git\n./BUILD.SH run"
+  }
+]
